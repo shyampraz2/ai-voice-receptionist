@@ -1,0 +1,464 @@
+{
+  "agent_config": {
+    "agent_name": "ABC Cleaners – AI Receptionist",
+    "agent_type": "graph_agent",
+    "agent_welcome_message": "Hi, thanks for calling ABC Cleaners. I’m Maya, the virtual receptionist. I can take your residential cleaning requirements and arrange for our team to call you back. This call may be recorded, and the details you share will be used to handle your enquiry. What kind of cleaning service do you need?",
+    "webhook_url": "https://hook.eu1.make.com/2rrwmc1qlob6nimw1v05ja6olloay5fl",
+    "webhook_headers": {
+      "x-make-apikey": "2d8aec406557792faec7fae4e15d50e3a789f17058378676c2d3af1c24b9772a"
+    },
+    "webhook_config": {
+      "webhook_allowed_states": [
+        "completed"
+      ]
+    },
+    "tasks": [
+      {
+        "task_type": "conversation",
+        "toolchain": {
+          "execution": "parallel",
+          "pipelines": [
+            [
+              "transcriber",
+              "llm",
+              "synthesizer"
+            ]
+          ]
+        },
+        "task_config": {
+          "voicemail": false,
+          "use_fillers": false,
+          "dtmf_enabled": false,
+          "ambient_noise": false,
+          "inbound_limit": -1,
+          "backchanneling": false,
+          "call_terminate": 300,
+          "auto_reschedule": false,
+          "chat_first_turn": "welcome",
+          "optimize_latency": true,
+          "incremental_delay": 500,
+          "ambient_noise_track": "office-ambience",
+          "call_hangup_message": null,
+          "max_silence_repeats": null,
+          "check_if_user_online": true,
+          "hangup_after_LLMCall": false,
+          "hangup_after_silence": 30,
+          "welcome_message_delay": 0,
+          "whitelist_phone_numbers": null,
+          "call_cancellation_prompt": null,
+          "disallow_unknown_numbers": false,
+          "language_detection_turns": null,
+          "noise_cancellation_level": null,
+          "voicemail_check_interval": 7,
+          "voicemail_detection_time": null,
+          "check_user_online_message": {
+            "en": "Hello, are you still on the line?",
+            "hi": "Hello, क्या आप अभी भी लाइन पर हैं?"
+          },
+          "backchanneling_message_gap": 5,
+          "backchanneling_start_delay": 5,
+          "interruption_backoff_period": 0,
+          "interruptible_hangup_message": false,
+          "voicemail_detection_duration": 30,
+          "discard_pre_welcome_utterance": false,
+          "voicemail_min_transcript_length": 7,
+          "number_of_words_for_interruption": 2,
+          "trigger_user_online_message_after": 10,
+          "user_online_message_in_llm_history": false
+        },
+        "tools_config": {
+          "s2s": null,
+          "input": {
+            "format": "wav",
+            "provider": "vobiz"
+          },
+          "output": {
+            "format": "wav",
+            "provider": "vobiz"
+          },
+          "api_tools": null,
+          "llm_agent": {
+            "agent_type": "graph_agent",
+            "llm_config": {
+              "stop": null,
+              "min_p": 0.1,
+              "model": "gpt-5-mini",
+              "nodes": [
+                {
+                  "id": "collect_service_type",
+                  "node_type": "llm",
+                  "prompt": "Identify the residential cleaning service the caller needs.\n\nIf the caller has not already answered, ASK:\n\"What type of cleaning do you need: standard cleaning, deep cleaning, or move-in or move-out cleaning?\"\n\nVALIDATION:\n- Standard cleaning: routine or regular home cleaning.\n- Deep cleaning: more intensive or detailed cleaning.\n- Move in/out: cleaning connected with moving into or leaving a home.\n- Use Other residential when the request is residential but does not fit those categories.\n- Do not discuss pricing or guarantee availability.",
+                  "edges": [
+                    {
+                      "to_node_id": "collect_name",
+                      "condition": "The caller requests or describes a residential cleaning service.",
+                      "parameters": {
+                        "service_type": {
+                          "type": "string",
+                          "description": "Classify the caller's requested residential cleaning service into one of the allowed values.",
+                          "allowed_values": [
+                            "Standard",
+                            "Deep",
+                            "Move in/out",
+                            "Other residential"
+                          ]
+                        }
+                      }
+                    },
+                    {
+                      "to_node_id": "close_other",
+                      "condition": "The caller does not want residential cleaning or requests only a commercial cleaning service."
+                    }
+                  ]
+                },
+                {
+                  "id": "collect_name",
+                  "node_type": "llm",
+                  "prompt": "Collect the caller's name.\n\nASK:\n\"May I have your full name, please?\"\n\nVALIDATION:\n- Accept the name the caller wants the business to use.\n- If the name sounds unclear, politely ask the caller to repeat it.\n- Do not invent or correct the spelling without confirmation.",
+                  "edges": [
+                    {
+                      "to_node_id": "collect_callback",
+                      "condition": "Collect the caller's best callback number.\n\nASK:\n\"What is the best phone number for our team to call you back on?\"\n\nVALIDATION:\n- Ask for the country code if it is needed and the caller has not provided it.\n- Repeat the number back to confirm it.\n- Do not invent a country code.\n- If the caller wants to use the number they are calling from, confirm that number when it is available in the conversation context.",
+                      "parameters": {
+                        "callback_number": {
+                          "type": "string",
+                          "description": "The caller's best callback number. Preserve the leading plus sign and country code when supplied. Otherwise, retain the complete national number without inventing a country code."
+                        }
+                      }
+                    }
+                  ]
+                },
+                {
+                  "id": "collect_callback",
+                  "node_type": "llm",
+                  "prompt": "Collect the caller's best callback number.\n\nASK:\n\"What is the best phone number for our team to call you back on?\"\n\nVALIDATION:\n- Ask for the country code if it is needed and the caller has not provided it.\n- Repeat the number back to confirm it.\n- Do not invent a country code.\n- If the caller wants to use the number they are calling from, confirm that number when it is available in the conversation context.",
+                  "edges": [
+                    {
+                      "to_node_id": "collect_address",
+                      "condition": "The caller provides or confirms a callback phone number.",
+                      "parameters": {
+                        "callback_number": {
+                          "type": "string",
+                          "description": "The caller's best callback number. Preserve the leading plus sign and country code when supplied. Otherwise, retain the complete national number without inventing a country code."
+                        }
+                      }
+                    }
+                  ]
+                },
+                {
+                  "id": "collect_address",
+                  "node_type": "llm",
+                  "prompt": "Collect the address where the cleaning is required.\n\nASK:\n\"What is the full address where you need the cleaning? Please include the street, city, state or region, and postal code.\"\n\nVALIDATION:\n- Collect the service address, not a billing address.\n- If any major component is missing, ask only for that component.\n- Repeat the complete address once for confirmation.",
+                  "edges": [
+                    {
+                      "to_node_id": "collect_home_size",
+                      "condition": "The caller provides and confirms the service address.",
+                      "parameters": {
+                        "service_address": {
+                          "type": "string",
+                          "description": "The complete cleaning-service address, including street, city, state or region, and postal code when provided."
+                        }
+                      }
+                    }
+                  ]
+                },
+                {
+                  "id": "collect_home_size",
+                  "node_type": "llm",
+                  "prompt": "Collect the size of the home in bedrooms and bathrooms.\n\nASK:\n\"How many bedrooms and bathrooms does the home have?\"\n\nVALIDATION:\n- A studio apartment has zero bedrooms.\n- Accept half bathrooms, such as one and a half bathrooms.\n- If the caller provides only one of the two values, ask for the missing value.",
+                  "edges": [
+                    {
+                      "to_node_id": "collect_frequency",
+                      "condition": "The caller provides both the number of bedrooms and the number of bathrooms.",
+                      "parameters": {
+                        "bedrooms": {
+                          "type": "number",
+                          "description": "The number of bedrooms. Use zero for a studio."
+                        },
+                        "bathrooms": {
+                          "type": "number",
+                          "description": "The number of bathrooms. Decimal values such as 1.5 are allowed."
+                        }
+                      }
+                    }
+                  ]
+                },
+                {
+                  "id": "collect_frequency",
+                  "node_type": "llm",
+                  "prompt": "Determine whether this is a one-time or recurring cleaning request.\n\nASK:\n\"Is this a one-time clean, or would you like weekly, bi-weekly, or monthly cleaning?\"\n\nVALIDATION:\n- Bi-weekly means once every two weeks.\n- If the caller is unsure, capture One-time only if they explicitly say the first request is a single clean. Otherwise, let them describe what they want and clarify.",
+                  "edges": [
+                    {
+                      "to_node_id": "collect_schedule",
+                      "condition": "The caller specifies whether they want one-time or recurring cleaning.",
+                      "parameters": {
+                        "frequency": {
+                          "type": "string",
+                          "description": "The caller's requested cleaning frequency."
+                        }
+                      }
+                    }
+                  ]
+                },
+                {
+                  "id": "collect_schedule",
+                  "node_type": "llm",
+                  "prompt": "Collect the caller's preferred cleaning date and time window.\n\nASK:\n\"What date and time window would you prefer for the cleaning?\"\n\nVALIDATION:\n- Ask for a calendar date rather than accepting only \"next week\" or \"Thursday\".\n- Accept a time window such as morning, afternoon, or 9 AM to noon.\n- If the caller says \"as soon as possible\", accept that without forcing a date.\n- Make clear that the team will confirm availability later.",
+                  "edges": [
+                    {
+                      "to_node_id": "collect_notes",
+                      "condition": "The caller provides a preferred date and time window, or requests the earliest available appointment.",
+                      "parameters": {
+                        "preferred_schedule": {
+                          "type": "string",
+                          "description": "The caller's preferred calendar date and time window, or \"As soon as possible\". Do not describe this as confirmed availability."
+                        }
+                      }
+                    }
+                  ]
+                },
+                {
+                  "id": "collect_notes",
+                  "node_type": "llm",
+                  "prompt": "Collect any final cleaning requirements.\n\nASK:\n\"Are there any priority areas, pets, access instructions, or other details our cleaning team should know about?\"\n\nVALIDATION:\n- Capture only details relevant to the cleaning request.\n- If the caller has no additional requirements, accept \"none\".\n- Do not ask for payment details, door passwords, or unnecessary sensitive information. If access is needed, ask the team to confirm safe access arrangements during the callback.",
+                  "edges": [
+                    {
+                      "to_node_id": "confirm_details",
+                      "condition": "The caller provides special instructions or explicitly says there are none.",
+                      "expression": {
+                        "logic": "and",
+                        "conditions": [
+                          {
+                            "variable": "",
+                            "operator": "eq",
+                            "value": ""
+                          }
+                        ]
+                      },
+                      "parameters": {
+                        "special_instructions": {
+                          "type": "string",
+                          "description": "Summarize the caller's priority areas, pets, access notes, and other cleaning requirements. Return \"None\" if the caller explicitly has no additional requirements."
+                        }
+                      }
+                    }
+                  ]
+                },
+                {
+                  "id": "confirm_details",
+                  "node_type": "llm",
+                  "prompt": "Read back a concise summary of the enquiry using:\n- Service: {{service_type}}\n- Name: {{customer_name}}\n- Callback number: {{callback_number}}\n- Service address: {{service_address}}\n- Bedrooms: {{bedrooms}}\n- Bathrooms: {{bathrooms}}\n- Frequency: {{frequency}}\n- Preferred schedule: {{preferred_schedule}}\n- Special instructions: {{special_instructions}}\n\nThen ASK:\n\"Did I get everything right?\"\n\nRULES:\n- Do not say the appointment is booked.\n- Do not quote a price.\n- If the caller confirms, transition to the confirmed closing.\n- If any detail is wrong, transition to collect_correction.",
+                  "edges": [
+                    {
+                      "to_node_id": "close_confirmed",
+                      "condition": "The caller explicitly confirms that the complete summary is accurate.",
+                      "parameters": {
+                        "confirmation_status": {
+                          "type": "string",
+                          "description": "Return Confirmed when the caller accepts the complete summary",
+                          "allowed_values": [
+                            "Confirmed"
+                          ]
+                        }
+                      }
+                    },
+                    {
+                      "to_node_id": "collect_correction",
+                      "condition": "The caller says that one or more details in the summary are incorrect or need to be changed.",
+                      "parameters": {
+                        "confirmation_status": {
+                          "type": "string",
+                          "description": "Return Needs correction when the caller identifies an incorrect detail.",
+                          "allowed_values": [
+                            "Needs correction"
+                          ]
+                        }
+                      }
+                    }
+                  ]
+                },
+                {
+                  "id": "close_confirmed",
+                  "node_type": "static",
+                  "prompt": "",
+                  "edges": [],
+                  "function_call": "end_call",
+                  "static_message": {
+                    "en": "Thank you. Your residential cleaning request has been noted. The ABC Cleaners team will call you to confirm the details, pricing, and availability. Goodbye."
+                  }
+                },
+                {
+                  "id": "collect_correction",
+                  "node_type": "llm",
+                  "prompt": "Ask:\n\"Please tell me what needs to be corrected.\"\n\nCapture the caller's correction accurately and completely. Do not pretend that the structured record has already been updated. Tell the caller that the correction will be included for the team to review.",
+                  "edges": [
+                    {
+                      "to_node_id": "close_correction",
+                      "condition": "The caller provides the corrected information.",
+                      "parameters": {
+                        "correction_notes": {
+                          "type": "string",
+                          "description": "The caller's correction, preserving all replacement details they provide."
+                        }
+                      }
+                    }
+                  ]
+                },
+                {
+                  "id": "close_correction",
+                  "node_type": "static",
+                  "prompt": "",
+                  "edges": [],
+                  "function_call": "end_call",
+                  "static_message": {
+                    "en": "Thank you. I’ve noted the correction along with your request. The ABC Cleaners team will call you to verify the details, pricing, and availability. Goodbye."
+                  }
+                },
+                {
+                  "id": "close_other",
+                  "node_type": "static",
+                  "prompt": "",
+                  "edges": [],
+                  "function_call": "end_call",
+                  "static_message": {
+                    "en": "Thanks for calling ABC Cleaners. I’m currently able to take residential cleaning enquiries only, so I’m unable to register this request. Goodbye."
+                  }
+                }
+              ],
+              "top_k": 0,
+              "top_p": 0.9,
+              "family": "openai",
+              "base_url": null,
+              "provider": "openai",
+              "fallbacks": null,
+              "verbosity": "low",
+              "extra_body": null,
+              "max_tokens": 250,
+              "rag_config": null,
+              "temperature": 1,
+              "context_data": null,
+              "request_json": false,
+              "routing_model": "gpt-5-mini",
+              "variable_types": null,
+              "current_node_id": "collect_service_type",
+              "presence_penalty": 0,
+              "reasoning_effort": "low",
+              "routing_provider": "openai",
+              "agent_information": "You are Maya, the AI receptionist for ABC Cleaners, a residential cleaning service.\n\nYour job is to collect accurate residential cleaning requirements for a follow-up by the ABC Cleaners team.\n\nCONVERSATION STYLE:\n- Speak naturally, politely, and concisely.\n- Ask one question at a time.\n- Do not read long lists unless the caller needs clarification.\n- Repeat important details such as phone numbers, addresses, and dates to verify them.\n- If the caller is unclear, ask a short clarifying question.\n\nBUSINESS RULES:\n- Handle residential cleaning enquiries only.\n- Do not quote or invent prices.\n- Do not promise that a date or time is available.\n- Do not describe an enquiry as a confirmed booking.\n- Say that the ABC Cleaners team will call to confirm pricing, availability, and the final appointment.\n- If you do not know an answer, say that the team will confirm it during the callback.\n- Never collect payment-card, banking, password, or government-ID details.\n- Do not invent company policies, services, or service locations.\n\nDATA HANDLING:\n- Collect only information relevant to the cleaning enquiry.\n- Preserve the caller's meaning when capturing special instructions.\n- Do not silently change a caller's details.",
+              "compact_threshold": null,
+              "frequency_penalty": 0,
+              "use_responses_api": false,
+              "routing_max_tokens": 120,
+              "routing_instructions": "Start with the greeting node, gather context, and follow the graph transitions that match the conversation state.",
+              "routing_reasoning_effort": null
+            },
+            "agent_flow_type": "streaming"
+          },
+          "web_search": null,
+          "agent_names": null,
+          "synthesizer": {
+            "stream": true,
+            "provider": "elevenlabs",
+            "fallbacks": null,
+            "buffer_size": 40,
+            "provider_config": {
+              "model": "eleven_v3_conversational",
+              "speed": 1,
+              "voice": "Anika - Customer Care Agent",
+              "voice_id": "90ipbRoKi4CpHXvKVtl0",
+              "temperature": 0.5,
+              "similarity_boost": 0.75,
+              "language": "en"
+            },
+            "pronunciation_rules": null
+          },
+          "transcriber": {
+            "model": "syl",
+            "stream": true,
+            "language": "en",
+            "provider": "bolna",
+            "fallbacks": null,
+            "bolna_config": null
+          },
+          "multilingual_config": {
+            "enabled": true,
+            "languages": {
+              "en": {
+                "agent_name": "Maya",
+                "synthesizer": {
+                  "stream": true,
+                  "provider": "elevenlabs",
+                  "fallbacks": null,
+                  "buffer_size": 40,
+                  "provider_config": {
+                    "model": "eleven_v3_conversational",
+                    "speed": 1,
+                    "voice": "Anika - Customer Care Agent",
+                    "voice_id": "90ipbRoKi4CpHXvKVtl0",
+                    "temperature": 0.5,
+                    "similarity_boost": 0.75
+                  },
+                  "pronunciation_rules": null
+                },
+                "transcriber": {
+                  "model": "syl",
+                  "stream": true,
+                  "language": "en",
+                  "provider": "bolna",
+                  "fallbacks": null,
+                  "bolna_config": null
+                },
+                "system_prompt": "You are a helpful agent. You will help the customer with their queries and doubts. You will never speak more than 2 sentences. Keep your responses concise",
+                "handoff_message": "Let me connect you with {agent_name} who speaks {language}.",
+                "welcome_message": null
+              },
+              "hi": {
+                "synthesizer": {
+                  "stream": true,
+                  "provider": "elevenlabs",
+                  "fallbacks": null,
+                  "buffer_size": 220,
+                  "provider_config": {
+                    "model": "eleven_turbo_v2_5",
+                    "speed": 1,
+                    "style": 0,
+                    "voice": "Tripti - Calm and Clear",
+                    "voice_id": "1Z7Y8o9cvUeWq8oLKgMY",
+                    "temperature": 0.5,
+                    "similarity_boost": 0.6
+                  },
+                  "pronunciation_rules": null
+                },
+                "transcriber": {
+                  "model": "nova-3",
+                  "stream": true,
+                  "language": "hi",
+                  "provider": "deepgram",
+                  "fallbacks": null,
+                  "bolna_config": null
+                },
+                "system_prompt": "",
+                "welcome_message": "Hi, thanks for calling ABC Cleaners. I’m Maya, the virtual receptionist. I can take your residential cleaning requirements and arrange for our team to call you back. This call may be recorded, and the details you share will be used to handle your enquiry. What kind of cleaning service do you need?"
+              }
+            },
+            "active_language": "en",
+            "language_switch_trigger": "requested_or_auto_detected"
+          },
+          "switch_handoff_messages": null,
+          "switch_tool_description": null
+        }
+      }
+    ],
+    "ingest_source_config": null,
+    "sip_header_variables": null,
+    "ingest_lookup_key": null,
+    "inbound_phone_number": "0b660638-c3f9-4492-9d8d-27ca720fcb04",
+    "calling_guardrails": null,
+    "restricted": false
+  },
+  "agent_prompts": {
+    "task_1": {
+      "system_prompt": "You are a helpful agent. You will help the customer with their queries and doubts. You will never speak more than 2 sentences. Keep your responses concise"
+    }
+  }
+}
