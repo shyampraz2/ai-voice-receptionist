@@ -1,0 +1,1523 @@
+{
+    "name": "ABC Cleaners – Bolna Call Intake",
+    "flow": [
+        {
+            "id": 1,
+            "module": "gateway:CustomWebHook",
+            "version": 1,
+            "parameters": {
+                "hook": 4224156,
+                "maxResults": 1
+            },
+            "mapper": {},
+            "metadata": {
+                "designer": {
+                    "x": 0,
+                    "y": 0
+                },
+                "setupValidation": {
+                    "version": 1,
+                    "configuration": "f1d7362752ef270c",
+                    "result": {
+                        "valid": true,
+                        "fields": []
+                    }
+                },
+                "restore": {
+                    "parameters": {
+                        "hook": {
+                            "label": "bolna-abc-cleaners",
+                            "data": {
+                                "editable": "true"
+                            }
+                        }
+                    }
+                },
+                "parameters": [
+                    {
+                        "name": "hook",
+                        "type": "hook:gateway-webhook",
+                        "label": "Webhook",
+                        "required": true
+                    },
+                    {
+                        "name": "maxResults",
+                        "type": "number",
+                        "label": "Maximum number of results"
+                    }
+                ],
+                "interface": [
+                    {
+                        "name": "id",
+                        "type": "text"
+                    },
+                    {
+                        "name": "agent_id",
+                        "type": "text"
+                    },
+                    {
+                        "name": "status",
+                        "type": "text"
+                    },
+                    {
+                        "name": "termination_reason",
+                        "type": "text"
+                    },
+                    {
+                        "name": "conversation_duration",
+                        "type": "number"
+                    },
+                    {
+                        "name": "created_at",
+                        "type": "text"
+                    },
+                    {
+                        "name": "updated_at",
+                        "type": "text"
+                    },
+                    {
+                        "name": "user_number",
+                        "type": "text"
+                    },
+                    {
+                        "name": "summary",
+                        "type": "text"
+                    },
+                    {
+                        "name": "node_extracted_data",
+                        "type": "collection",
+                        "spec": [
+                            {
+                                "name": "service_type",
+                                "type": "text"
+                            },
+                            {
+                                "name": "customer_name",
+                                "type": "text"
+                            },
+                            {
+                                "name": "callback_number",
+                                "type": "text"
+                            },
+                            {
+                                "name": "service_address",
+                                "type": "text"
+                            },
+                            {
+                                "name": "bedrooms",
+                                "type": "number"
+                            },
+                            {
+                                "name": "bathrooms",
+                                "type": "number"
+                            },
+                            {
+                                "name": "frequency",
+                                "type": "text"
+                            },
+                            {
+                                "name": "preferred_schedule",
+                                "type": "text"
+                            },
+                            {
+                                "name": "special_instructions",
+                                "type": "text"
+                            },
+                            {
+                                "name": "confirmation_status",
+                                "type": "text"
+                            },
+                            {
+                                "name": "correction_notes",
+                                "type": "text"
+                            }
+                        ]
+                    },
+                    {
+                        "name": "telephony_data",
+                        "type": "collection",
+                        "spec": [
+                            {
+                                "name": "recording_url",
+                                "type": "text"
+                            }
+                        ]
+                    },
+                    {
+                        "name": "transcript",
+                        "type": "text"
+                    },
+                    {
+                        "name": "Content-Type",
+                        "type": "text"
+                    },
+                    {
+                        "name": "x-make-apikey",
+                        "type": "text"
+                    }
+                ]
+            }
+        },
+        {
+            "id": 2,
+            "module": "builtin:BasicIfElse",
+            "version": 1,
+            "mapper": null,
+            "metadata": {
+                "designer": {
+                    "x": 300,
+                    "y": 0
+                }
+            },
+            "branches": [
+                {
+                    "merge": false,
+                    "label": "Completed ABC Cleaners enquiries only",
+                    "type": "condition",
+                    "flow": [
+                        {
+                            "id": 4,
+                            "module": "google-sheets:filterRows",
+                            "version": 2,
+                            "parameters": {
+                                "__IMTCONN__": 13793644
+                            },
+                            "mapper": {
+                                "from": "drive",
+                                "valueRenderOption": "FORMATTED_VALUE",
+                                "dateTimeRenderOption": "FORMATTED_STRING",
+                                "limit": "1",
+                                "spreadsheetId": "18Uw5a0qzVXDyHV-FSlr1Oj167lLsGWAfaWv2MDQEOoc",
+                                "sheetId": "Leads",
+                                "includesHeaders": true,
+                                "tableFirstRow": "A1:CZ1",
+                                "filter": [
+                                    [
+                                        {
+                                            "a": "A",
+                                            "o": "text:equal",
+                                            "b": "{{1.id}}"
+                                        }
+                                    ]
+                                ],
+                                "sortOrder": "asc"
+                            },
+                            "metadata": {
+                                "designer": {
+                                    "x": 600,
+                                    "y": -150
+                                },
+                                "setupValidation": {
+                                    "version": 1,
+                                    "configuration": "e24f5ea70a90c02a",
+                                    "result": {
+                                        "valid": true,
+                                        "fields": []
+                                    }
+                                },
+                                "restore": {
+                                    "parameters": {
+                                        "__IMTCONN__": {
+                                            "label": "Shyam's Google connectionshyamprasad.v@onebillsoftware.com",
+                                            "data": {
+                                                "scoped": "true",
+                                                "connection": "google"
+                                            }
+                                        }
+                                    },
+                                    "expect": {
+                                        "from": {
+                                            "label": "Select from My Drive"
+                                        },
+                                        "valueRenderOption": {
+                                            "mode": "chose",
+                                            "label": "Formatted value"
+                                        },
+                                        "dateTimeRenderOption": {
+                                            "mode": "chose",
+                                            "label": "Formatted string"
+                                        },
+                                        "spreadsheetId": {
+                                            "mode": "chose",
+                                            "label": "ABC Cleaners – Residential Cleaning Leads"
+                                        },
+                                        "sheetId": {
+                                            "mode": "chose",
+                                            "label": "Leads"
+                                        },
+                                        "includesHeaders": {
+                                            "mode": "chose",
+                                            "label": "Yes"
+                                        },
+                                        "tableFirstRow": {
+                                            "label": "A-CZ"
+                                        },
+                                        "orderBy": {
+                                            "mode": "chose",
+                                            "label": "Empty"
+                                        },
+                                        "sortOrder": {
+                                            "mode": "chose",
+                                            "label": "Ascending"
+                                        }
+                                    }
+                                },
+                                "parameters": [
+                                    {
+                                        "name": "__IMTCONN__",
+                                        "type": "account:google",
+                                        "label": "Connection",
+                                        "required": true
+                                    }
+                                ],
+                                "expect": [
+                                    {
+                                        "name": "from",
+                                        "type": "select",
+                                        "label": "Search Method",
+                                        "required": true,
+                                        "validate": {
+                                            "enum": [
+                                                "drive",
+                                                "share"
+                                            ]
+                                        }
+                                    },
+                                    {
+                                        "name": "valueRenderOption",
+                                        "type": "select",
+                                        "label": "Value render option",
+                                        "validate": {
+                                            "enum": [
+                                                "FORMATTED_VALUE",
+                                                "UNFORMATTED_VALUE",
+                                                "FORMULA"
+                                            ]
+                                        }
+                                    },
+                                    {
+                                        "name": "dateTimeRenderOption",
+                                        "type": "select",
+                                        "label": "Date and time render option",
+                                        "validate": {
+                                            "enum": [
+                                                "SERIAL_NUMBER",
+                                                "FORMATTED_STRING"
+                                            ]
+                                        }
+                                    },
+                                    {
+                                        "name": "limit",
+                                        "type": "uinteger",
+                                        "label": "Limit"
+                                    },
+                                    {
+                                        "name": "spreadsheetId",
+                                        "type": "select",
+                                        "label": "Spreadsheet Name",
+                                        "required": true
+                                    },
+                                    {
+                                        "name": "sheetId",
+                                        "type": "select",
+                                        "label": "Sheet Name",
+                                        "required": true
+                                    },
+                                    {
+                                        "name": "includesHeaders",
+                                        "type": "select",
+                                        "label": "Table contains headers",
+                                        "required": true,
+                                        "validate": {
+                                            "enum": [
+                                                true,
+                                                false
+                                            ]
+                                        }
+                                    },
+                                    {
+                                        "name": "tableFirstRow",
+                                        "type": "select",
+                                        "label": "Column range",
+                                        "required": true,
+                                        "validate": {
+                                            "enum": [
+                                                "A1:Z1",
+                                                "A1:BZ1",
+                                                "A1:CZ1",
+                                                "A1:DZ1",
+                                                "A1:MZ1",
+                                                "A1:ZZ1",
+                                                "A1:AZZ1",
+                                                "A1:BZZ1",
+                                                "A1:CZZ1",
+                                                "A1:DZZ1",
+                                                "A1:MZZ1",
+                                                "A1:ZZZ1"
+                                            ]
+                                        }
+                                    },
+                                    {
+                                        "name": "filter",
+                                        "type": "filter",
+                                        "label": "Filter",
+                                        "options": "rpc://google-sheets/2/rpcGetFilterKeys?includesHeaders=true"
+                                    },
+                                    {
+                                        "name": "orderBy",
+                                        "type": "select",
+                                        "label": "Order by"
+                                    },
+                                    {
+                                        "name": "sortOrder",
+                                        "type": "select",
+                                        "label": "Sort order",
+                                        "validate": {
+                                            "enum": [
+                                                "asc",
+                                                "desc"
+                                            ]
+                                        }
+                                    }
+                                ],
+                                "interface": [
+                                    {
+                                        "name": "__IMTLENGTH__",
+                                        "label": "Total number of bundles",
+                                        "type": "uinteger"
+                                    },
+                                    {
+                                        "name": "__IMTINDEX__",
+                                        "label": "Bundle order position",
+                                        "type": "uinteger"
+                                    },
+                                    {
+                                        "name": "__ROW_NUMBER__",
+                                        "label": "Row number",
+                                        "type": "number"
+                                    },
+                                    {
+                                        "name": "__SPREADSHEET_ID__",
+                                        "label": "Spreadsheet ID",
+                                        "type": "text"
+                                    },
+                                    {
+                                        "name": "__SHEET__",
+                                        "label": "Sheet",
+                                        "type": "text"
+                                    },
+                                    {
+                                        "name": "0",
+                                        "label": "Execution ID (A)",
+                                        "type": "text"
+                                    },
+                                    {
+                                        "name": "1",
+                                        "label": "Completed At (B)",
+                                        "type": "text"
+                                    },
+                                    {
+                                        "name": "2",
+                                        "label": "Caller ID (C)",
+                                        "type": "text"
+                                    },
+                                    {
+                                        "name": "3",
+                                        "label": "Customer Name (D)",
+                                        "type": "text"
+                                    },
+                                    {
+                                        "name": "4",
+                                        "label": "Callback Number (E)",
+                                        "type": "text"
+                                    },
+                                    {
+                                        "name": "5",
+                                        "label": "Service Type (F)",
+                                        "type": "text"
+                                    },
+                                    {
+                                        "name": "6",
+                                        "label": "Service Address (G)",
+                                        "type": "text"
+                                    },
+                                    {
+                                        "name": "7",
+                                        "label": "Bedrooms (H)",
+                                        "type": "text"
+                                    },
+                                    {
+                                        "name": "8",
+                                        "label": "Bathrooms (I)",
+                                        "type": "text"
+                                    },
+                                    {
+                                        "name": "9",
+                                        "label": "Frequency (J)",
+                                        "type": "text"
+                                    },
+                                    {
+                                        "name": "10",
+                                        "label": "Preferred Schedule (K)",
+                                        "type": "text"
+                                    },
+                                    {
+                                        "name": "11",
+                                        "label": "Special Instructions (L)",
+                                        "type": "text"
+                                    },
+                                    {
+                                        "name": "12",
+                                        "label": "Confirmation Status (M)",
+                                        "type": "text"
+                                    },
+                                    {
+                                        "name": "13",
+                                        "label": "Correction Notes (N)",
+                                        "type": "text"
+                                    },
+                                    {
+                                        "name": "14",
+                                        "label": "Call Summary (O)",
+                                        "type": "text"
+                                    },
+                                    {
+                                        "name": "15",
+                                        "label": "Recording URL (P)",
+                                        "type": "text"
+                                    },
+                                    {
+                                        "name": "16",
+                                        "label": "Transcript (Q)",
+                                        "type": "text"
+                                    },
+                                    {
+                                        "name": "17",
+                                        "label": "Call Status (R)",
+                                        "type": "text"
+                                    },
+                                    {
+                                        "name": "18",
+                                        "label": "Termination Reason (S)",
+                                        "type": "text"
+                                    },
+                                    {
+                                        "name": "19",
+                                        "label": "(T)",
+                                        "type": "text"
+                                    },
+                                    {
+                                        "name": "20",
+                                        "label": "(U)",
+                                        "type": "text"
+                                    },
+                                    {
+                                        "name": "21",
+                                        "label": "(V)",
+                                        "type": "text"
+                                    },
+                                    {
+                                        "name": "22",
+                                        "label": "(W)",
+                                        "type": "text"
+                                    },
+                                    {
+                                        "name": "23",
+                                        "label": "(X)",
+                                        "type": "text"
+                                    },
+                                    {
+                                        "name": "24",
+                                        "label": "(Y)",
+                                        "type": "text"
+                                    },
+                                    {
+                                        "name": "25",
+                                        "label": "(Z)",
+                                        "type": "text"
+                                    },
+                                    {
+                                        "name": "26",
+                                        "label": "(AA)",
+                                        "type": "text"
+                                    },
+                                    {
+                                        "name": "27",
+                                        "label": "(AB)",
+                                        "type": "text"
+                                    },
+                                    {
+                                        "name": "28",
+                                        "label": "(AC)",
+                                        "type": "text"
+                                    },
+                                    {
+                                        "name": "29",
+                                        "label": "(AD)",
+                                        "type": "text"
+                                    },
+                                    {
+                                        "name": "30",
+                                        "label": "(AE)",
+                                        "type": "text"
+                                    },
+                                    {
+                                        "name": "31",
+                                        "label": "(AF)",
+                                        "type": "text"
+                                    },
+                                    {
+                                        "name": "32",
+                                        "label": "(AG)",
+                                        "type": "text"
+                                    },
+                                    {
+                                        "name": "33",
+                                        "label": "(AH)",
+                                        "type": "text"
+                                    },
+                                    {
+                                        "name": "34",
+                                        "label": "(AI)",
+                                        "type": "text"
+                                    },
+                                    {
+                                        "name": "35",
+                                        "label": "(AJ)",
+                                        "type": "text"
+                                    },
+                                    {
+                                        "name": "36",
+                                        "label": "(AK)",
+                                        "type": "text"
+                                    },
+                                    {
+                                        "name": "37",
+                                        "label": "(AL)",
+                                        "type": "text"
+                                    },
+                                    {
+                                        "name": "38",
+                                        "label": "(AM)",
+                                        "type": "text"
+                                    },
+                                    {
+                                        "name": "39",
+                                        "label": "(AN)",
+                                        "type": "text"
+                                    },
+                                    {
+                                        "name": "40",
+                                        "label": "(AO)",
+                                        "type": "text"
+                                    },
+                                    {
+                                        "name": "41",
+                                        "label": "(AP)",
+                                        "type": "text"
+                                    },
+                                    {
+                                        "name": "42",
+                                        "label": "(AQ)",
+                                        "type": "text"
+                                    },
+                                    {
+                                        "name": "43",
+                                        "label": "(AR)",
+                                        "type": "text"
+                                    },
+                                    {
+                                        "name": "44",
+                                        "label": "(AS)",
+                                        "type": "text"
+                                    },
+                                    {
+                                        "name": "45",
+                                        "label": "(AT)",
+                                        "type": "text"
+                                    },
+                                    {
+                                        "name": "46",
+                                        "label": "(AU)",
+                                        "type": "text"
+                                    },
+                                    {
+                                        "name": "47",
+                                        "label": "(AV)",
+                                        "type": "text"
+                                    },
+                                    {
+                                        "name": "48",
+                                        "label": "(AW)",
+                                        "type": "text"
+                                    },
+                                    {
+                                        "name": "49",
+                                        "label": "(AX)",
+                                        "type": "text"
+                                    },
+                                    {
+                                        "name": "50",
+                                        "label": "(AY)",
+                                        "type": "text"
+                                    },
+                                    {
+                                        "name": "51",
+                                        "label": "(AZ)",
+                                        "type": "text"
+                                    },
+                                    {
+                                        "name": "52",
+                                        "label": "(BA)",
+                                        "type": "text"
+                                    },
+                                    {
+                                        "name": "53",
+                                        "label": "(BB)",
+                                        "type": "text"
+                                    },
+                                    {
+                                        "name": "54",
+                                        "label": "(BC)",
+                                        "type": "text"
+                                    },
+                                    {
+                                        "name": "55",
+                                        "label": "(BD)",
+                                        "type": "text"
+                                    },
+                                    {
+                                        "name": "56",
+                                        "label": "(BE)",
+                                        "type": "text"
+                                    },
+                                    {
+                                        "name": "57",
+                                        "label": "(BF)",
+                                        "type": "text"
+                                    },
+                                    {
+                                        "name": "58",
+                                        "label": "(BG)",
+                                        "type": "text"
+                                    },
+                                    {
+                                        "name": "59",
+                                        "label": "(BH)",
+                                        "type": "text"
+                                    },
+                                    {
+                                        "name": "60",
+                                        "label": "(BI)",
+                                        "type": "text"
+                                    },
+                                    {
+                                        "name": "61",
+                                        "label": "(BJ)",
+                                        "type": "text"
+                                    },
+                                    {
+                                        "name": "62",
+                                        "label": "(BK)",
+                                        "type": "text"
+                                    },
+                                    {
+                                        "name": "63",
+                                        "label": "(BL)",
+                                        "type": "text"
+                                    },
+                                    {
+                                        "name": "64",
+                                        "label": "(BM)",
+                                        "type": "text"
+                                    },
+                                    {
+                                        "name": "65",
+                                        "label": "(BN)",
+                                        "type": "text"
+                                    },
+                                    {
+                                        "name": "66",
+                                        "label": "(BO)",
+                                        "type": "text"
+                                    },
+                                    {
+                                        "name": "67",
+                                        "label": "(BP)",
+                                        "type": "text"
+                                    },
+                                    {
+                                        "name": "68",
+                                        "label": "(BQ)",
+                                        "type": "text"
+                                    },
+                                    {
+                                        "name": "69",
+                                        "label": "(BR)",
+                                        "type": "text"
+                                    },
+                                    {
+                                        "name": "70",
+                                        "label": "(BS)",
+                                        "type": "text"
+                                    },
+                                    {
+                                        "name": "71",
+                                        "label": "(BT)",
+                                        "type": "text"
+                                    },
+                                    {
+                                        "name": "72",
+                                        "label": "(BU)",
+                                        "type": "text"
+                                    },
+                                    {
+                                        "name": "73",
+                                        "label": "(BV)",
+                                        "type": "text"
+                                    },
+                                    {
+                                        "name": "74",
+                                        "label": "(BW)",
+                                        "type": "text"
+                                    },
+                                    {
+                                        "name": "75",
+                                        "label": "(BX)",
+                                        "type": "text"
+                                    },
+                                    {
+                                        "name": "76",
+                                        "label": "(BY)",
+                                        "type": "text"
+                                    },
+                                    {
+                                        "name": "77",
+                                        "label": "(BZ)",
+                                        "type": "text"
+                                    },
+                                    {
+                                        "name": "78",
+                                        "label": "(CA)",
+                                        "type": "text"
+                                    },
+                                    {
+                                        "name": "79",
+                                        "label": "(CB)",
+                                        "type": "text"
+                                    },
+                                    {
+                                        "name": "80",
+                                        "label": "(CC)",
+                                        "type": "text"
+                                    },
+                                    {
+                                        "name": "81",
+                                        "label": "(CD)",
+                                        "type": "text"
+                                    },
+                                    {
+                                        "name": "82",
+                                        "label": "(CE)",
+                                        "type": "text"
+                                    },
+                                    {
+                                        "name": "83",
+                                        "label": "(CF)",
+                                        "type": "text"
+                                    },
+                                    {
+                                        "name": "84",
+                                        "label": "(CG)",
+                                        "type": "text"
+                                    },
+                                    {
+                                        "name": "85",
+                                        "label": "(CH)",
+                                        "type": "text"
+                                    },
+                                    {
+                                        "name": "86",
+                                        "label": "(CI)",
+                                        "type": "text"
+                                    },
+                                    {
+                                        "name": "87",
+                                        "label": "(CJ)",
+                                        "type": "text"
+                                    },
+                                    {
+                                        "name": "88",
+                                        "label": "(CK)",
+                                        "type": "text"
+                                    },
+                                    {
+                                        "name": "89",
+                                        "label": "(CL)",
+                                        "type": "text"
+                                    },
+                                    {
+                                        "name": "90",
+                                        "label": "(CM)",
+                                        "type": "text"
+                                    },
+                                    {
+                                        "name": "91",
+                                        "label": "(CN)",
+                                        "type": "text"
+                                    },
+                                    {
+                                        "name": "92",
+                                        "label": "(CO)",
+                                        "type": "text"
+                                    },
+                                    {
+                                        "name": "93",
+                                        "label": "(CP)",
+                                        "type": "text"
+                                    },
+                                    {
+                                        "name": "94",
+                                        "label": "(CQ)",
+                                        "type": "text"
+                                    },
+                                    {
+                                        "name": "95",
+                                        "label": "(CR)",
+                                        "type": "text"
+                                    },
+                                    {
+                                        "name": "96",
+                                        "label": "(CS)",
+                                        "type": "text"
+                                    },
+                                    {
+                                        "name": "97",
+                                        "label": "(CT)",
+                                        "type": "text"
+                                    },
+                                    {
+                                        "name": "98",
+                                        "label": "(CU)",
+                                        "type": "text"
+                                    },
+                                    {
+                                        "name": "99",
+                                        "label": "(CV)",
+                                        "type": "text"
+                                    },
+                                    {
+                                        "name": "100",
+                                        "label": "(CW)",
+                                        "type": "text"
+                                    },
+                                    {
+                                        "name": "101",
+                                        "label": "(CX)",
+                                        "type": "text"
+                                    },
+                                    {
+                                        "name": "102",
+                                        "label": "(CY)",
+                                        "type": "text"
+                                    },
+                                    {
+                                        "name": "103",
+                                        "label": "(CZ)",
+                                        "type": "text"
+                                    }
+                                ]
+                            }
+                        },
+                        {
+                            "id": 9,
+                            "module": "builtin:BasicIfElse",
+                            "version": 1,
+                            "mapper": null,
+                            "metadata": {
+                                "designer": {
+                                    "x": 900,
+                                    "y": -150
+                                }
+                            },
+                            "branches": [
+                                {
+                                    "merge": false,
+                                    "label": "New execution only",
+                                    "type": "condition",
+                                    "flow": [
+                                        {
+                                            "id": 11,
+                                            "module": "google-sheets:addRow",
+                                            "version": 2,
+                                            "parameters": {
+                                                "__IMTCONN__": 13793644
+                                            },
+                                            "mapper": {
+                                                "mode": "select",
+                                                "insertUnformatted": false,
+                                                "valueInputOption": "USER_ENTERED",
+                                                "insertDataOption": "INSERT_ROWS",
+                                                "from": "drive",
+                                                "spreadsheetId": "/1ciBQV4wzwkMt_omDOkAQp0anSLY_gQst/1bmA9t9zvMC5Yucy-GUTYZ9ZSJEi-22WE/18Uw5a0qzVXDyHV-FSlr1Oj167lLsGWAfaWv2MDQEOoc",
+                                                "sheetId": "Leads",
+                                                "includesHeaders": true,
+                                                "useColumnHeaders": true,
+                                                "values": {
+                                                    "Execution ID": "{{1.id}}",
+                                                    "Completed At": "{{1.updated_at}}",
+                                                    "Caller ID": "{{1.user_number}}",
+                                                    "Customer Name": "{{1.node_extracted_data.customer_name}}",
+                                                    "Callback Number": "{{1.node_extracted_data.callback_number}}",
+                                                    "Service Type": "{{1.node_extracted_data.service_type}}",
+                                                    "Service Address": "{{1.node_extracted_data.service_address}}",
+                                                    "Bedrooms": "{{1.node_extracted_data.bedrooms}}",
+                                                    "Bathrooms": "{{1.node_extracted_data.bathrooms}}",
+                                                    "Frequency": "{{1.node_extracted_data.frequency}}",
+                                                    "Preferred Schedule": "{{1.node_extracted_data.preferred_schedule}}",
+                                                    "Special Instructions": "{{1.node_extracted_data.special_instructions}}",
+                                                    "Confirmation Status": "{{1.node_extracted_data.confirmation_status}}",
+                                                    "Correction Notes": "{{1.node_extracted_data.correction_notes}}",
+                                                    "Call Summary": "{{1.summary}}",
+                                                    "Recording URL": "{{1.telephony_data.recording_url}}",
+                                                    "Transcript": "{{1.transcript}}",
+                                                    "Call Status": "{{1.status}}",
+                                                    "Termination Reason": "{{1.termination_reason}}"
+                                                }
+                                            },
+                                            "metadata": {
+                                                "designer": {
+                                                    "x": 1200,
+                                                    "y": -300
+                                                },
+                                                "setupValidation": {
+                                                    "version": 1,
+                                                    "configuration": "75662b53d1d6dc96",
+                                                    "result": {
+                                                        "valid": true,
+                                                        "fields": []
+                                                    }
+                                                },
+                                                "restore": {
+                                                    "parameters": {
+                                                        "__IMTCONN__": {
+                                                            "label": "Shyam's Google connectionshyamprasad.v@onebillsoftware.com",
+                                                            "data": {
+                                                                "scoped": "true",
+                                                                "connection": "google"
+                                                            }
+                                                        }
+                                                    },
+                                                    "expect": {
+                                                        "mode": {
+                                                            "label": "Search by path"
+                                                        },
+                                                        "insertUnformatted": {
+                                                            "mode": "chose"
+                                                        },
+                                                        "valueInputOption": {
+                                                            "mode": "chose",
+                                                            "label": "User entered"
+                                                        },
+                                                        "insertDataOption": {
+                                                            "mode": "chose",
+                                                            "label": "Insert rows"
+                                                        },
+                                                        "from": {
+                                                            "label": "My Drive"
+                                                        },
+                                                        "spreadsheetId": {
+                                                            "path": [
+                                                                "ABC Cleaners",
+                                                                "Cleaning Leads",
+                                                                "ABC Cleaners – Residential Cleaning Leads"
+                                                            ]
+                                                        },
+                                                        "sheetId": {
+                                                            "label": "Leads"
+                                                        },
+                                                        "includesHeaders": {
+                                                            "label": "Yes"
+                                                        },
+                                                        "useColumnHeaders": {
+                                                            "label": "Yes"
+                                                        }
+                                                    }
+                                                },
+                                                "parameters": [
+                                                    {
+                                                        "name": "__IMTCONN__",
+                                                        "type": "account:google",
+                                                        "label": "Connection",
+                                                        "required": true
+                                                    }
+                                                ],
+                                                "expect": [
+                                                    {
+                                                        "name": "mode",
+                                                        "type": "select",
+                                                        "label": "Search Method",
+                                                        "required": true,
+                                                        "validate": {
+                                                            "enum": [
+                                                                "select",
+                                                                "fromAll",
+                                                                "map"
+                                                            ]
+                                                        }
+                                                    },
+                                                    {
+                                                        "name": "insertUnformatted",
+                                                        "type": "boolean",
+                                                        "label": "Unformatted",
+                                                        "required": true
+                                                    },
+                                                    {
+                                                        "name": "valueInputOption",
+                                                        "type": "select",
+                                                        "label": "Value input option",
+                                                        "required": true,
+                                                        "validate": {
+                                                            "enum": [
+                                                                "USER_ENTERED",
+                                                                "RAW"
+                                                            ]
+                                                        }
+                                                    },
+                                                    {
+                                                        "name": "insertDataOption",
+                                                        "type": "select",
+                                                        "label": "Insert data option",
+                                                        "validate": {
+                                                            "enum": [
+                                                                "INSERT_ROWS",
+                                                                "OVERWRITE"
+                                                            ]
+                                                        }
+                                                    },
+                                                    {
+                                                        "name": "from",
+                                                        "type": "select",
+                                                        "label": "Drive",
+                                                        "required": true,
+                                                        "validate": {
+                                                            "enum": [
+                                                                "drive",
+                                                                "share",
+                                                                "team"
+                                                            ]
+                                                        }
+                                                    },
+                                                    {
+                                                        "name": "spreadsheetId",
+                                                        "type": "file",
+                                                        "label": "Spreadsheet Name",
+                                                        "required": true
+                                                    },
+                                                    {
+                                                        "name": "sheetId",
+                                                        "type": "select",
+                                                        "label": "Sheet Name",
+                                                        "required": true
+                                                    },
+                                                    {
+                                                        "name": "includesHeaders",
+                                                        "type": "select",
+                                                        "label": "Table contains headers",
+                                                        "required": true,
+                                                        "validate": {
+                                                            "enum": [
+                                                                true,
+                                                                false
+                                                            ]
+                                                        }
+                                                    },
+                                                    {
+                                                        "name": "useColumnHeaders",
+                                                        "type": "select",
+                                                        "label": "Use column headers as IDs of the columns",
+                                                        "required": true,
+                                                        "validate": {
+                                                            "enum": [
+                                                                true,
+                                                                false
+                                                            ]
+                                                        }
+                                                    },
+                                                    {
+                                                        "name": "values",
+                                                        "type": "collection",
+                                                        "label": "Values in columns",
+                                                        "metadata": [
+                                                            [
+                                                                [
+                                                                    "Execution ID",
+                                                                    "Completed At",
+                                                                    "Caller ID",
+                                                                    "Customer Name",
+                                                                    "Callback Number",
+                                                                    "Service Type",
+                                                                    "Service Address",
+                                                                    "Bedrooms",
+                                                                    "Bathrooms",
+                                                                    "Frequency",
+                                                                    "Preferred Schedule",
+                                                                    "Special Instructions",
+                                                                    "Confirmation Status",
+                                                                    "Correction Notes",
+                                                                    "Call Summary",
+                                                                    "Recording URL",
+                                                                    "Transcript",
+                                                                    "Call Status",
+                                                                    "Termination Reason"
+                                                                ]
+                                                            ]
+                                                        ],
+                                                        "spec": [
+                                                            {
+                                                                "name": "Execution ID",
+                                                                "type": "text",
+                                                                "label": "Execution ID (A)"
+                                                            },
+                                                            {
+                                                                "name": "Completed At",
+                                                                "type": "text",
+                                                                "label": "Completed At (B)"
+                                                            },
+                                                            {
+                                                                "name": "Caller ID",
+                                                                "type": "text",
+                                                                "label": "Caller ID (C)"
+                                                            },
+                                                            {
+                                                                "name": "Customer Name",
+                                                                "type": "text",
+                                                                "label": "Customer Name (D)"
+                                                            },
+                                                            {
+                                                                "name": "Callback Number",
+                                                                "type": "text",
+                                                                "label": "Callback Number (E)"
+                                                            },
+                                                            {
+                                                                "name": "Service Type",
+                                                                "type": "text",
+                                                                "label": "Service Type (F)"
+                                                            },
+                                                            {
+                                                                "name": "Service Address",
+                                                                "type": "text",
+                                                                "label": "Service Address (G)"
+                                                            },
+                                                            {
+                                                                "name": "Bedrooms",
+                                                                "type": "text",
+                                                                "label": "Bedrooms (H)"
+                                                            },
+                                                            {
+                                                                "name": "Bathrooms",
+                                                                "type": "text",
+                                                                "label": "Bathrooms (I)"
+                                                            },
+                                                            {
+                                                                "name": "Frequency",
+                                                                "type": "text",
+                                                                "label": "Frequency (J)"
+                                                            },
+                                                            {
+                                                                "name": "Preferred Schedule",
+                                                                "type": "text",
+                                                                "label": "Preferred Schedule (K)"
+                                                            },
+                                                            {
+                                                                "name": "Special Instructions",
+                                                                "type": "text",
+                                                                "label": "Special Instructions (L)"
+                                                            },
+                                                            {
+                                                                "name": "Confirmation Status",
+                                                                "type": "text",
+                                                                "label": "Confirmation Status (M)"
+                                                            },
+                                                            {
+                                                                "name": "Correction Notes",
+                                                                "type": "text",
+                                                                "label": "Correction Notes (N)"
+                                                            },
+                                                            {
+                                                                "name": "Call Summary",
+                                                                "type": "text",
+                                                                "label": "Call Summary (O)"
+                                                            },
+                                                            {
+                                                                "name": "Recording URL",
+                                                                "type": "text",
+                                                                "label": "Recording URL (P)"
+                                                            },
+                                                            {
+                                                                "name": "Transcript",
+                                                                "type": "text",
+                                                                "label": "Transcript (Q)"
+                                                            },
+                                                            {
+                                                                "name": "Call Status",
+                                                                "type": "text",
+                                                                "label": "Call Status (R)"
+                                                            },
+                                                            {
+                                                                "name": "Termination Reason",
+                                                                "type": "text",
+                                                                "label": "Termination Reason (S)"
+                                                            }
+                                                        ]
+                                                    }
+                                                ]
+                                            }
+                                        },
+                                        {
+                                            "id": 12,
+                                            "module": "google-drive:createAFileFromText",
+                                            "version": 4,
+                                            "parameters": {
+                                                "__IMTCONN__": 13243943
+                                            },
+                                            "mapper": {
+                                                "destination": "drive",
+                                                "name": "ABC Cleaners – {{1.id}}",
+                                                "content": "ABC CLEANERS — RESIDENTIAL CLEANING ENQUIRY\r\n\r\nExecution ID: {{1.id}}\r\nCompleted at: {{1.updated_at}}\r\nCaller ID: {{1.user_number}}\r\n\r\nCUSTOMER\r\nName: {{1.node_extracted_data.customer_name}}\r\nCallback number: {{1.node_extracted_data.callback_number}}\r\n\r\nCLEANING REQUIREMENTS\r\nService type: {{1.node_extracted_data.service_type}}\r\nService address: {{1.node_extracted_data.service_address}}\r\nBedrooms: {{1.node_extracted_data.bedrooms}}\r\nBathrooms: {{1.node_extracted_data.bathrooms}}\r\nFrequency: {{1.node_extracted_data.frequency}}\r\nPreferred schedule: {{1.node_extracted_data.preferred_schedule}}\r\nSpecial instructions: {{1.node_extracted_data.special_instructions}}\r\n\r\nCONFIRMATION\r\nStatus: {{1.node_extracted_data.confirmation_status}}\r\nCorrection notes: {{1.node_extracted_data.correction_notes}}\r\n\r\nCALL SUMMARY\r\n{{1.summary}}\r\n\r\nRECORDING\r\n{{1.telephony_data.recording_url}}\r\n\r\nTRANSCRIPT\r\n{{1.transcript}}",
+                                                "convert": true,
+                                                "folderId": "/1ciBQV4wzwkMt_omDOkAQp0anSLY_gQst/1yBy5p5atRbNQJPiuvA3ofM1FM5s2-2ja"
+                                            },
+                                            "metadata": {
+                                                "designer": {
+                                                    "x": 1500,
+                                                    "y": -300
+                                                },
+                                                "setupValidation": {
+                                                    "version": 1,
+                                                    "configuration": "d5df5e1e9b3e650d",
+                                                    "result": {
+                                                        "valid": true,
+                                                        "fields": []
+                                                    }
+                                                },
+                                                "restore": {
+                                                    "parameters": {
+                                                        "__IMTCONN__": {
+                                                            "label": "Shyam's Google Drive connectionshyamprasad.v@onebillsoftware.com",
+                                                            "data": {
+                                                                "scoped": "true",
+                                                                "connection": "google-drive"
+                                                            }
+                                                        }
+                                                    },
+                                                    "expect": {
+                                                        "destination": {
+                                                            "label": "My Drive"
+                                                        },
+                                                        "folderId": {
+                                                            "mode": "chose",
+                                                            "path": [
+                                                                "ABC Cleaners",
+                                                                "Call Records"
+                                                            ]
+                                                        }
+                                                    }
+                                                },
+                                                "parameters": [
+                                                    {
+                                                        "name": "__IMTCONN__",
+                                                        "type": "account:google-restricted,google-drive",
+                                                        "label": "Connection",
+                                                        "required": true
+                                                    }
+                                                ],
+                                                "expect": [
+                                                    {
+                                                        "name": "destination",
+                                                        "type": "select",
+                                                        "label": "Choose a Drive",
+                                                        "required": true,
+                                                        "validate": {
+                                                            "enum": [
+                                                                "drive",
+                                                                "share",
+                                                                "team"
+                                                            ]
+                                                        }
+                                                    },
+                                                    {
+                                                        "name": "name",
+                                                        "type": "text",
+                                                        "label": "File Name",
+                                                        "required": true
+                                                    },
+                                                    {
+                                                        "name": "content",
+                                                        "type": "text",
+                                                        "label": "File Content",
+                                                        "required": true
+                                                    },
+                                                    {
+                                                        "name": "convert",
+                                                        "type": "boolean",
+                                                        "label": "Convert the File to Google Docs Document",
+                                                        "required": true
+                                                    },
+                                                    {
+                                                        "name": "folderId",
+                                                        "type": "folder",
+                                                        "label": "New Text File Location",
+                                                        "required": true
+                                                    }
+                                                ]
+                                            }
+                                        }
+                                    ],
+                                    "conditions": [
+                                        [
+                                            {
+                                                "a": "{{4.`__IMTLENGTH__`}}",
+                                                "o": "text:equal",
+                                                "b": "0"
+                                            }
+                                        ]
+                                    ]
+                                },
+                                {
+                                    "merge": false,
+                                    "disabled": false,
+                                    "label": "",
+                                    "type": "else",
+                                    "flow": [
+                                        {
+                                            "id": 10,
+                                            "module": "placeholder:Placeholder",
+                                            "metadata": {
+                                                "designer": {
+                                                    "x": 1200,
+                                                    "y": 0
+                                                }
+                                            }
+                                        }
+                                    ]
+                                }
+                            ]
+                        }
+                    ],
+                    "conditions": [
+                        [
+                            {
+                                "a": "{{1.status}}",
+                                "o": "text:equal",
+                                "b": "completed"
+                            },
+                            {
+                                "a": "{{1.conversation_duration}}",
+                                "o": "number:greater",
+                                "b": "0"
+                            },
+                            {
+                                "a": "{{1.agent_id}}",
+                                "o": "text:equal",
+                                "b": "17fa2606-48b3-41d3-bdb0-6ca20ba1370d"
+                            },
+                            {
+                                "a": "{{1.node_extracted_data.confirmation_status}}",
+                                "o": "exist"
+                            }
+                        ]
+                    ]
+                },
+                {
+                    "merge": false,
+                    "disabled": false,
+                    "label": "",
+                    "type": "else",
+                    "flow": [
+                        {
+                            "id": 3,
+                            "module": "placeholder:Placeholder",
+                            "metadata": {
+                                "designer": {
+                                    "x": 600,
+                                    "y": 150
+                                }
+                            }
+                        }
+                    ]
+                }
+            ]
+        }
+    ],
+    "metadata": {
+        "instant": true,
+        "version": 1,
+        "scenario": {
+            "roundtrips": 1,
+            "maxErrors": 3,
+            "autoCommit": true,
+            "autoCommitTriggerLast": true,
+            "sequential": true,
+            "slots": null,
+            "confidential": false,
+            "dataloss": false,
+            "dlq": true,
+            "freshVariables": false
+        },
+        "designer": {
+            "orphans": [
+                [
+                    {
+                        "id": 6,
+                        "module": "placeholder:Placeholder",
+                        "metadata": {
+                            "designer": {
+                                "x": 1200,
+                                "y": 150
+                            }
+                        }
+                    }
+                ],
+                [
+                    {
+                        "id": 7,
+                        "module": "placeholder:Placeholder",
+                        "filter": {
+                            "name": "",
+                            "conditions": [
+                                [
+                                    {
+                                        "a": "{{4.`__IMTLENGTH__`}}",
+                                        "o": "text:equal",
+                                        "b": "0"
+                                    }
+                                ]
+                            ]
+                        },
+                        "metadata": {
+                            "designer": {
+                                "x": 1200,
+                                "y": -450
+                            }
+                        }
+                    }
+                ],
+                [
+                    {
+                        "id": 8,
+                        "module": "placeholder:Placeholder",
+                        "metadata": {
+                            "designer": {
+                                "x": 1200,
+                                "y": -150
+                            }
+                        }
+                    }
+                ]
+            ]
+        },
+        "zone": "eu1.make.com",
+        "notes": []
+    }
+}
