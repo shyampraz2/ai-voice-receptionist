@@ -6,6 +6,8 @@ The project handles inbound calls for **ABC Cleaners**, a fictional residential 
 
 The repository contains the Bolna graph-agent definition and the Make.com scenario blueprint used to build the workflow.
 
+Sample Call recording - https://drive.google.com/file/d/1W4eJcaJZLgzudP7Rof2TqRRHZha_PU39/view?usp=sharing
+
 ## Project overview
 
 The agent acts as a virtual receptionist that:
